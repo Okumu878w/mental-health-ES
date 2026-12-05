@@ -1,0 +1,22 @@
+{
+  "name": "@wellbeing/engine",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:crisis": "vitest run tests/crisis.test.ts",
+    "build:sql": "tsx scripts/build-knowledge-sql.ts"
+  },
+  "dependencies": {
+    "fuse.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.8",
+    "typescript": "^5.7.3",
+    "tsx": "^4.19.0"
+  }
+}

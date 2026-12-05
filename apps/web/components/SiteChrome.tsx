@@ -1,0 +1,10 @@
+"use client";
+import {useEffect,useState} from 'react';
+import Link from 'next/link';
+export default function SiteChrome(){
+ const [dark,setDark]=useState(false);const [scale,setScale]=useState(1);
+ useEffect(()=>{const saved=localStorage.getItem('wc_theme');const prefers=window.matchMedia?.('(prefers-color-scheme: dark)').matches;const value=saved?saved==='dark':!!prefers;setDark(value);document.documentElement.dataset.theme=value?'dark':'light';const savedScale=Number(localStorage.getItem('wc_text_scale')||'1');const safe=Math.min(1.2,Math.max(.9,savedScale));setScale(safe);document.documentElement.style.setProperty('--text-scale',String(safe))},[]);
+ function toggle(){const next=!dark;setDark(next);document.documentElement.dataset.theme=next?'dark':'light';localStorage.setItem('wc_theme',next?'dark':'light')}
+ function resize(delta:number){const next=Math.min(1.2,Math.max(.9,Number((scale+delta).toFixed(2))));setScale(next);document.documentElement.style.setProperty('--text-scale',String(next));localStorage.setItem('wc_text_scale',String(next))}
+ return <header className="site-header"><Link href="/" className="brand"><span className="brand-mark" aria-hidden="true">✿</span><span>Wellbeing <span style={{fontWeight:400}}>Check</span></span></Link><nav className="header-actions" aria-label="Display and safety controls"><button className="quiet-button" type="button" onClick={()=>resize(-.05)} aria-label="Decrease text size" disabled={scale<=.9}>A−</button><button className="quiet-button" type="button" onClick={()=>resize(.05)} aria-label="Increase text size" disabled={scale>=1.2}>A+</button><button className="quiet-button" type="button" onClick={toggle} aria-label={`Switch to ${dark?'light':'dark'} mode`}>{dark?'☀ Light':'☾ Dark'}</button><Link className="quiet-button" href="/crisis">Need urgent help?</Link><button className="quiet-button quick-exit" type="button" onClick={()=>{window.location.replace('https://www.google.com');}} aria-label="Quick exit this page">Quick exit ↗</button></nav></header>
+}

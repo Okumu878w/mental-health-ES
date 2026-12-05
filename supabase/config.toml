@@ -1,0 +1,13 @@
+project_id = "wellbeing-check"
+[api]
+enabled = true
+[auth]
+enabled = true
+[auth.external.apple]
+enabled = false
+[auth.email]
+enabled = false
+[functions.analytics]
+verify_jwt = false
+[functions.admin-content]
+verify_jwt = true

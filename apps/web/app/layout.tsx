@@ -1,0 +1,5 @@
+import type {Metadata} from 'next';
+import './globals.css';
+import SiteChrome from '@/components/SiteChrome';
+export const metadata:Metadata={title:'Wellbeing Check',description:'A private, anonymous wellbeing check-in and support guide.',manifest:'/manifest.webmanifest',themeColor:'#527b68'};
+export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="en" suppressHydrationWarning><body><main className="shell"><SiteChrome/>{children}<footer className="footer"><strong>Wellbeing Check</strong><p>This is a rule-based support tool, not a therapist, healthcare provider or emergency service. It does not diagnose or treat conditions, and conversations are not monitored.</p><div className="footer-links"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/consent">Consent</a><a href="/crisis">Urgent support</a></div></footer></main><script dangerouslySetInnerHTML={{__html:`try{if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}}catch(e){}`}}/></body></html>}

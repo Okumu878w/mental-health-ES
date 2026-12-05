@@ -1,0 +1,22 @@
+'use client';
+import {useCallback,useEffect,useRef,useState} from 'react';
+const SILENCE_MS=8000;const MAX_MS=120000;
+type Rec={lang:string;interimResults:boolean;continuous:boolean;maxAlternatives?:number;onresult:((e:any)=>void)|null;onerror:((e:any)=>void)|null;onend:(()=>void)|null;start:()=>void;stop:()=>void;abort:()=>void};
+declare global{interface Window{webkitSpeechRecognition?:new()=>Rec;SpeechRecognition?:new()=>Rec}}
+export default function VoiceControls({onTranscript,onStart,replyText,lang='en'}:{onTranscript:(s:string)=>void;onStart?:()=>void;replyText?:string;lang?:'en'|'sw'}){
+ const [supported,setSupported]=useState(true),[listening,setListening]=useState(false),[muted,setMuted]=useState(false),[speaking,setSpeaking]=useState(false),[error,setError]=useState('');
+ const rec=useRef<Rec|null>(null),want=useRef(false),finals=useRef(''),silence=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),maxT=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
+ const stop=useCallback(()=>{want.current=false;clearTimeout(silence.current);clearTimeout(maxT.current);try{rec.current?.stop()}catch{}setListening(false)},[]);
+ const armSilence=useCallback(()=>{clearTimeout(silence.current);silence.current=setTimeout(stop,SILENCE_MS)},[stop]);
+ const begin=useCallback(()=>{
+  const C=window.SpeechRecognition||window.webkitSpeechRecognition;if(!C){setSupported(false);setError('Voice typing is not available in this browser. You can type instead.');return}
+  const r=new C();r.lang=lang==='sw'?'sw-KE':'en-KE';r.continuous=true;r.interimResults=true;
+  r.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0]?.transcript||'';if(e.results[i].isFinal)finals.current+=(finals.current?' ':'')+t.trim();else interim+=t}onTranscript((finals.current+' '+interim).trim());armSilence()};
+  r.onerror=e=>{if(e?.error==='not-allowed'||e?.error==='service-not-allowed'){setError('Microphone access was blocked. You can allow it in browser settings or type instead.');stop()}else if(e?.error==='audio-capture'){setError('No microphone was found. You can type instead.');stop()}};
+  r.onend=()=>{if(want.current){try{begin()}catch{stop()}}else setListening(false)};rec.current=r;try{r.start()}catch{}
+ },[lang,onTranscript,armSilence,stop]);
+ function toggle(){if(listening){stop();return}setError('');finals.current='';want.current=true;onStart?.();if('speechSynthesis'in window)window.speechSynthesis.cancel();begin();setListening(true);armSilence();clearTimeout(maxT.current);maxT.current=setTimeout(stop,MAX_MS)}
+ useEffect(()=>()=>{want.current=false;clearTimeout(silence.current);clearTimeout(maxT.current);try{rec.current?.abort()}catch{}},[]);
+ useEffect(()=>{if(!replyText||muted||listening||!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(replyText.replace(/\n+/g,'. '));u.lang=lang==='sw'?'sw-KE':'en-KE';u.rate=.95;u.onstart=()=>setSpeaking(true);u.onend=()=>setSpeaking(false);u.onerror=()=>setSpeaking(false);window.speechSynthesis.speak(u);return()=>{window.speechSynthesis.cancel();setSpeaking(false)}},[replyText,muted,lang,listening]);
+ return <section className="voice-panel" aria-label="Voice controls"><div className="voice-main"><button className={`mic-button ${listening?'listening':''}`} type="button" onClick={toggle} aria-label={listening?'Stop voice input':'Start voice input'} aria-pressed={listening}>{listening?'■':'🎙'}</button><div><div className="voice-state">{listening?'Listening…':speaking?'Speaking reply':supported?'Speak your message':'Voice input unavailable'}</div><div className="voice-hint">{listening?`Listening stops after ${SILENCE_MS/1000} seconds of silence.`:'Tap the microphone, or use the text box below.'}</div></div><div className={`voice-wave ${listening||speaking?'active':''}`} aria-hidden="true">{Array.from({length:9},(_,i)=><i key={i}/>)}</div></div><div className="header-actions"><button type="button" className="quiet-button" onClick={()=>setMuted(v=>!v)} aria-pressed={muted}>{muted?'Turn spoken replies on':'Turn spoken replies off'}</button>{(listening||speaking)&&<button type="button" className="quiet-button" onClick={()=>{stop();if('speechSynthesis'in window)window.speechSynthesis.cancel();setSpeaking(false)}}>Stop</button>}</div>{error&&<p role="alert" className="muted" style={{width:'100%',margin:0}}>{error}</p>}</section>
+}

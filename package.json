@@ -1,0 +1,5 @@
+{
+  "name":"wellbeing-check","private":true,"version":"1.0.0","workspaces":["apps/web","packages/engine"],
+  "scripts":{"dev":"npm run dev -w apps/web","build":"npm run build -w apps/web","lint":"npm run lint -w apps/web","test":"npm run test -w @wellbeing/engine","test:crisis":"npm run test:crisis -w @wellbeing/engine"},
+  "devDependencies":{"typescript":"^5.7.3","vitest":"^2.1.8"}
+}
